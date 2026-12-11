@@ -13,6 +13,7 @@ return [
     'slide' => 'Diapositiva :número de :total',
     'slides' => 'Diapositivas',
     'more' => 'Más información',
+    'videos' => 'Vídeos',
     'view_all' => 'Ver todo',
     'mais últimas' => 'Últimas noticias',
     'search_open' => 'Buscar',
