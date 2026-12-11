@@ -13,6 +13,7 @@ return [
     'slide' => 'Diapositivo :number de :total',
     'slides' => 'Diapositivos',
     'more' => 'Saber mais',
+    'videos' => 'Vídeos',
     'view_all' => 'Ver tudo',
     'latest' => 'Últimas notícias',
     'search_open' => 'Pesquisar',

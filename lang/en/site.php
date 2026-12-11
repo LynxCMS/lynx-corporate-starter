@@ -13,6 +13,7 @@ return [
     'slide' => 'Slide :number of :total',
     'slides' => 'Slides',
     'more' => 'Learn more',
+    'videos' => 'Videos',
     'view_all' => 'View all',
     'latest' => 'Latest news',
     'search_open' => 'Search',

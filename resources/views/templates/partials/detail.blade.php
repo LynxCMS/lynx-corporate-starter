@@ -33,6 +33,10 @@
                 @endif
             @endforeach
         </div>
+        {{-- A template's own part after the text, such as a product's videos. --}}
+        @isset($after)
+            @include($after)
+        @endisset
         @if($page->sections)
             @matrix($page->sections)
         @endif
