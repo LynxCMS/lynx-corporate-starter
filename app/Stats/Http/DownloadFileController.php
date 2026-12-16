@@ -47,7 +47,8 @@ final class DownloadFileController
         $files = $value instanceof MediaList ? $value->all() : [$value];
 
         foreach ($files as $candidate) {
-            if ($candidate instanceof Pagefile && $candidate->name() === $name) {
+            // The link holds the stored name: name() is the upload name since Lynx 0.1.66.
+            if ($candidate instanceof Pagefile && basename($candidate->file()) === $name) {
                 return $candidate;
             }
         }
