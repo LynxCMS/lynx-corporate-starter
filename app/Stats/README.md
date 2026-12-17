@@ -22,7 +22,7 @@ Bots (crawler-detect's list), prefetches, signed-in editors, requests from other
 
 - `PageStats`: `record()`, `totals()`, `daily()`, `top()`, `sum()`.
 - `Ranking::ids($ids, 'download')`: the ids by recent activity, each day weighing half as much every `stats.half_life_days`.
-- The editor's header line (`Admin\PageLine`) and the admin home's lists (`Admin\TopLists`, `resources/views/stats/home`).
+- The editor's header line (`Admin\PageLine`) and the admin home's popular pages and files (`Admin\TopLists`, `resources/views/stats/home`) and weekly views (`Admin\WeeklyViews`).
 
 ## Moving it to another site
 

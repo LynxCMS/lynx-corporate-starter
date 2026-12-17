@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Stats\Admin\PageLine;
+use App\Stats\Admin\TopLists;
 use App\Stats\PageStats;
 use Livewire\Livewire;
 
@@ -34,7 +35,7 @@ it('shows views only for a page nobody downloads from', function (): void {
         ->assertDontSeeHtml('data-downloads=');
 });
 
-it('lists the most visited pages and the most downloaded files on the admin home', function (): void {
+it('lists the most visited pages and the most downloaded files in one panel', function (): void {
     $download = (int) aDownload()->id;
     $home = (int) home()->id;
     $stats = app(PageStats::class);
@@ -45,15 +46,38 @@ it('lists the most visited pages and the most downloaded files on the admin home
 
     $response = $this->actingAs(owner())->followingRedirects()->get('/lynx')->assertOk();
 
-    expect(dataValues($response, 'data-home-panel'))->toContain('stats-pages', 'stats-files')
+    expect(dataValues($response, 'data-home-panel'))->toContain('stats-popular')
+        ->and(dataValues($response, 'data-stats-list'))->toBe(['pages', 'files'])
         ->and(dataValues($response, 'data-stats-row'))->toBe([(string) $home, (string) $download, (string) $download])
         ->and(dataValues($response, 'data-stats-total'))->toBe(['50', '20', '7'])
         ->and(dataValues($response, 'data-stats-subject'))->toBe(['pt']);
 });
 
+it('counts a file once, whatever the languages it was downloaded in', function (): void {
+    $download = (int) aDownload()->id;
+    app(PageStats::class)->record($download, PageStats::DOWNLOAD, 3, subject: 'pt');
+    app(PageStats::class)->record($download, PageStats::DOWNLOAD, 8, subject: 'en');
+
+    $files = app(TopLists::class)->files();
+
+    expect($files)->toHaveCount(1)
+        ->and($files[0]['total'])->toBe(11)
+        ->and($files[0]['subjects'])->toBe(['en' => 8, 'pt' => 3]);
+});
+
+it('lists the first five pages', function (): void {
+    foreach (lynx()->pages->find('template=insight|download|product, limit=6') as $page) {
+        app(PageStats::class)->record((int) $page->id, PageStats::VIEW, 1);
+    }
+
+    expect(app(TopLists::class)->pages())->toHaveCount(5);
+});
+
 it('shows empty lists before anything is counted', function (): void {
+    PageStats::connection()->table('stat_counts')->delete();
+
     $response = $this->actingAs(owner())->followingRedirects()->get('/lynx')->assertOk();
 
-    expect(dataValues($response, 'data-home-panel'))->toContain('stats-pages', 'stats-files')
+    expect(dataValues($response, 'data-stats-list'))->toBe(['pages', 'files'])
         ->and(dataValues($response, 'data-stats-row'))->toBe([]);
 });

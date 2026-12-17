@@ -95,25 +95,43 @@ final readonly class PageStats
     }
 
     /**
-     * The pages (or a page's subjects, such as the files of downloads) with the highest totals.
+     * The pages with the highest totals, highest first.
      *
-     * @return list<array{page_id: int, subject: string, total: int}>
+     * @return list<array{page_id: int, total: int}>
      */
-    public function top(string $event, int $days, int $limit, bool $bySubject = false): array
+    public function top(string $event, int $days, int $limit): array
     {
-        $groups = $bySubject ? ['page_id', 'subject'] : ['page_id'];
         $rows = $this->since($this->table()->where('event', $event), $days)
-            ->groupBy(...$groups)
-            ->selectRaw(implode(', ', $groups).', sum(count) as total')
+            ->groupBy('page_id')
+            ->selectRaw('page_id, sum(count) as total')
             ->orderByDesc('total')
             ->limit($limit)
             ->get();
 
-        return array_values($rows->map(fn (object $row): array => [
-            'page_id' => (int) $row->page_id,
-            'subject' => $bySubject ? (string) $row->subject : '',
-            'total' => (int) $row->total,
-        ])->all());
+        return array_values($rows->map(fn (object $row): array => ['page_id' => (int) $row->page_id, 'total' => (int) $row->total])->all());
+    }
+
+    /**
+     * Each page's totals by subject, such as a file's languages, highest first. Counts without a
+     * subject are left out.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array<string, int>> page id => subject => total
+     */
+    public function subjects(array $ids, string $event, int $days): array
+    {
+        $rows = $this->since($this->table()->where('event', $event)->whereIn('page_id', $ids)->where('subject', '!=', ''), $days)
+            ->groupBy('page_id', 'subject')
+            ->selectRaw('page_id, subject, sum(count) as total')
+            ->orderByDesc('total')
+            ->get();
+        $subjects = [];
+
+        foreach ($rows as $row) {
+            $subjects[(int) $row->page_id][(string) $row->subject] = (int) $row->total;
+        }
+
+        return $subjects;
     }
 
     /** The first day with any count, or null before the first one. */

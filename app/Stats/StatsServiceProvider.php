@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Stats;
 
 use App\Stats\Admin\PageLine;
+use App\Stats\Admin\WeeklyViews;
 use App\Stats\Console\FakeHistory;
 use App\Stats\Console\PruneLinks;
 use App\Stats\Http\DownloadFileController;
@@ -21,7 +22,7 @@ use LynxCms\Contracts\Metrics\PageMetrics;
 /**
  * Visitor counts (see README.md): the beacon's and the download links' routes, outside the web
  * middleware group so they start no session and set no cookie; the page editor's line and the
- * admin home's lists; the commands and the daily cleanup; and the counts as Lynx's page metrics.
+ * admin home's lists and weekly views; the commands and the daily cleanup; and the counts as Lynx's page metrics.
  */
 final class StatsServiceProvider extends ServiceProvider
 {
@@ -54,8 +55,7 @@ final class StatsServiceProvider extends ServiceProvider
         app(AdminSlots::class)->add(AdminSlots::EDITOR_HEADER, 'stats-page-line');
 
         $home = app(HomeScreen::class);
-        $home->stat('stats-views-today', __('stats.views_today'), fn (): int => app(PageStats::class)->sum(PageStats::VIEW, 1), icon: 'eye', visible: $mayEdit, order: 60);
-        $home->panel('stats.home.top-pages', visible: $mayEdit, order: 30, key: 'stats-pages');
-        $home->panel('stats.home.top-files', visible: $mayEdit, order: 30, key: 'stats-files', column: HomeScreen::SIDE);
+        $home->stat('stats-views-week', __('stats.views_week'), fn (): string => app(WeeklyViews::class)->text(), icon: 'eye', visible: $mayEdit, order: 60);
+        $home->panel('stats.home.popular', visible: $mayEdit, order: 30, key: 'stats-popular');
     }
 }
