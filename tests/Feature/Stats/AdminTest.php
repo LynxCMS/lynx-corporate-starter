@@ -81,3 +81,13 @@ it('shows empty lists before anything is counted', function (): void {
     expect(dataValues($response, 'data-stats-list'))->toBe(['pages', 'files'])
         ->and(dataValues($response, 'data-stats-row'))->toBe([]);
 });
+
+it('gives every row of a list the width of its longest count, so the bars end together', function (): void {
+    $stats = app(PageStats::class);
+    $stats->record((int) home()->id, PageStats::VIEW, 22375);
+    $stats->record((int) aDownload()->id, PageStats::VIEW, 9184);
+
+    $response = $this->actingAs(owner())->followingRedirects()->get('/lynx')->assertOk();
+
+    expect(dataValues($response, 'data-stats-count-width'))->toBe(['6', '6']);
+});
