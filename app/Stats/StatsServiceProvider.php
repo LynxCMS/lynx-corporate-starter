@@ -55,7 +55,8 @@ final class StatsServiceProvider extends ServiceProvider
         app(AdminSlots::class)->add(AdminSlots::EDITOR_HEADER, 'stats-page-line');
 
         $home = app(HomeScreen::class);
-        $home->stat('stats-views-week', __('stats.views_week'), fn (): string => app(WeeklyViews::class)->text(), icon: 'eye', visible: $mayEdit, order: 60);
+        $home->stat('stats-views-week', __('stats.views_week'), fn (): int => app(WeeklyViews::class)->views(), icon: 'eye', visible: $mayEdit, order: 60,
+            detail: fn (): ?string => app(WeeklyViews::class)->change());
         $home->panel('stats.home.popular', visible: $mayEdit, order: 30, key: 'stats-popular');
     }
 }
