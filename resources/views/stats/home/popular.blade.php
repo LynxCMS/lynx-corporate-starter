@@ -5,6 +5,9 @@
         'pages' => ['rows' => $top->pages(), 'icon' => 'eye', 'empty' => __('stats.no_views')],
         'files' => ['rows' => $top->files(), 'icon' => 'download', 'empty' => __('stats.no_downloads')],
     ];
+    $format = fn (int $number): string => \Illuminate\Support\Number::format($number, locale: app()->getLocale());
+    // Each row is its own grid, so the count column takes the width of the longest count in the list.
+    $countWidth = fn (array $rows): int => max(array_map(fn (array $row): int => mb_strlen($format($row['total'])), $rows));
 @endphp
 <section aria-labelledby="home-stats-popular" data-home-panel="stats-popular">
     <x-lynx-admin::ui.tabs value="pages" class="gap-3">
@@ -26,7 +29,7 @@
                 @else
                     <ul class="border-t">
                         @foreach ($list['rows'] as $row)
-                            @include('stats.home.row')
+                            @include('stats.home.row', ['countWidth' => $countWidth($list['rows'])])
                         @endforeach
                     </ul>
                 @endif
