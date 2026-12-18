@@ -9,7 +9,8 @@ use Illuminate\Support\Number;
 
 /**
  * The admin home's stat of views over the last seven full days, with the change from the seven
- * before. Today is left out: a day still running would make every week look like a fall.
+ * before as the stat's detail line. Today is left out: a day still running would make every week
+ * look like a fall.
  */
 final readonly class WeeklyViews
 {
@@ -17,22 +18,29 @@ final readonly class WeeklyViews
 
     public function __construct(private PageStats $stats) {}
 
-    /** The views and the change, such as "1,250 (+12%)"; only the views when the week before had none. */
-    public function text(): string
+    /** The views of the last seven full days. */
+    public function views(): int
     {
-        $today = $this->stats->sum(PageStats::VIEW, 1);
-        $week = $this->stats->sum(PageStats::VIEW, self::DAYS + 1);
-        $before = $this->stats->sum(PageStats::VIEW, self::DAYS * 2 + 1) - $week;
-        $views = $week - $today;
-        $text = (string) Number::format($views, locale: app()->getLocale());
-
-        return $before === 0 ? $text : "{$text} ({$this->change($views, $before)})";
+        return $this->week() - $this->stats->sum(PageStats::VIEW, 1);
     }
 
-    private function change(int $views, int $before): string
+    /** The change from the seven days before, such as "+12%"; null when those had no views. */
+    public function change(): ?string
     {
-        $percent = (int) round(($views - $before) / $before * 100);
+        $before = $this->stats->sum(PageStats::VIEW, self::DAYS * 2 + 1) - $this->week();
+
+        if ($before === 0) {
+            return null;
+        }
+
+        $percent = (int) round(($this->views() - $before) / $before * 100);
 
         return ($percent > 0 ? '+' : '').Number::percentage($percent, locale: app()->getLocale());
+    }
+
+    /** The views since seven full days ago, today included. */
+    private function week(): int
+    {
+        return $this->stats->sum(PageStats::VIEW, self::DAYS + 1);
     }
 }
